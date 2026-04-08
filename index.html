@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoodleDash | Next Day Hostel Delivery</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Outfit', sans-serif; background-color: #f8f9fa; }
+        .brand-yellow { background-color: #F7E312; }
+        .cart-animation { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .product-card:active { transform: scale(0.98); }
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-3px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        .logo-noodle { display: inline-block; animation: float 3s ease-in-out infinite; }
+        .progress-transition { transition: width 0.4s ease-in-out; }
+        
+        .filter-btn { color: #9ca3af; border-color: #e5e7eb; background: transparent; }
+        #filter-all.active { color: #000000; border-color: #000000; }
+        #filter-veg.active { color: #16a34a; border-color: #16a34a; }
+        #filter-non-veg.active { color: #dc2626; border-color: #dc2626; }
+
+        #cart-items-summary::-webkit-scrollbar { width: 4px; }
+        #cart-items-summary::-webkit-scrollbar-thumb { background: #E5E7EB; border-radius: 10px; }
+
+        .visual-banner {
+            width: 100%;
+            height: 140px;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 1.5rem;
+            margin-top: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .visual-banner img { width: 100%; height: 100%; object-fit: cover; }
+        .banner-overlay {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            padding: 12px; color: white; font-weight: 800; font-size: 12px;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body class="pb-32">
+
+    <header class="sticky top-0 z-50 bg-white shadow-sm px-4 py-3">
+        <div class="max-w-md mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold text-red-600 tracking-tight">
+                    NoodleDash <span class="logo-noodle text-2xl">🍜</span>
+                </h1>
+                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Hostel Student Service</p>
+            </div>
+            <div class="text-right">
+                <span class="text-[10px] bg-blue-100 text-blue-800 px-3 py-1 rounded-full font-bold uppercase">Open Mon-Fri</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="bg-white px-4 pb-3 pt-1 sticky top-[64px] z-40 shadow-sm border-b border-gray-100">
+        <div class="max-w-md mx-auto space-y-3">
+            <div class="relative">
+                <input type="text" id="search-input" onkeyup="applyFilters()" placeholder="Search Maggi, Buldak, Cup noodles..." 
+                    class="w-full bg-gray-100 border-none p-3 pl-10 rounded-xl text-sm focus:ring-2 focus:ring-yellow-400 focus:bg-white transition-all outline-none">
+                <div class="absolute left-3 top-3.5 text-gray-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                </div>
+            </div>
+            
+            <div class="flex gap-2 max-w-[240px]">
+                <button onclick="setFilter('all')" id="filter-all" class="filter-btn active flex-1 py-1 text-[10px] font-bold rounded-md border transition-all uppercase">All</button>
+                <button onclick="setFilter('veg')" id="filter-veg" class="filter-btn flex-1 py-1 text-[10px] font-bold rounded-md border transition-all uppercase">Veg</button>
+                <button onclick="setFilter('non-veg')" id="filter-non-veg" class="filter-btn flex-1 py-1 text-[10px] font-bold rounded-md border transition-all uppercase">Non-Veg</button>
+            </div>
+        </div>
+    </div>
+
+    <section class="p-4 max-w-md mx-auto">
+        <div class="brand-yellow rounded-2xl p-6 relative overflow-hidden shadow-sm border-2 border-black/5">
+            <div class="relative z-10">
+                <h2 class="text-2xl font-black text-gray-900 leading-tight uppercase">Restock For<br><span id="delivery-day-hero">Tomorrow</span> Morning</h2>
+                
+                <p class="mt-2 text-[14px] font-bold text-gray-700 leading-tight">No Swiggy or Blinkit in your area?<br>I have you! 😉</p>
+
+                <div class="mt-4 flex gap-3">
+                    <div class="bg-black/5 rounded-lg p-2 flex-1">
+                        <p class="text-[8px] font-bold uppercase text-gray-500">Min Order</p>
+                        <p class="text-xs font-black text-gray-900">₹200</p>
+                    </div>
+                    <div class="bg-black/5 rounded-lg p-2 flex-1">
+                        <p class="text-[8px] font-bold uppercase text-gray-500">Delivery Fee</p>
+                        <p class="text-xs font-black text-gray-900">₹30</p>
+                    </div>
+                </div>
+
+                <div class="mt-3 inline-block bg-black text-white text-[10px] px-3 py-1 rounded-md font-bold uppercase tracking-tighter">
+                    Delivery: <span id="delivery-date-banner">Next Day</span>
+                </div>
+            </div>
+            <div class="absolute -right-6 -bottom-6 opacity-10 text-8xl font-black rotate-12 select-none uppercase tracking-tighter">STOCK</div>
+        </div>
+    </section>
+
+    <main class="p-4 max-w-md mx-auto">
+        <div id="sections-container"></div>
+        <div id="no-results" class="hidden text-center py-10">
+            <p class="text-gray-400 text-sm">No noodles match your search 🍜</p>
+        </div>
+    </main>
+
+    <div id="cart-bar" class="fixed bottom-0 left-0 right-0 p-4 translate-y-full cart-animation z-40">
+        <div class="max-w-md mx-auto">
+            <div id="cart-message" class="bg-white border border-gray-100 rounded-t-xl px-4 py-2 text-[11px] font-bold text-center uppercase tracking-wider shadow-lg text-gray-500">Processing...</div>
+            <div class="w-full bg-gray-200 h-1 overflow-hidden">
+                <div id="progress-fill" class="bg-green-500 h-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="bg-green-600 text-white rounded-b-2xl shadow-2xl p-4 flex justify-between items-center cursor-pointer" onclick="toggleModal()">
+                <div class="flex flex-col">
+                    <span id="cart-count" class="text-[10px] font-bold uppercase tracking-widest opacity-80">0 Items</span>
+                    <span id="cart-total-preview" class="text-xl font-bold tracking-tighter">₹0</span>
+                </div>
+                <div class="bg-white/20 px-4 py-2 rounded-xl font-bold uppercase text-xs tracking-widest">View Order</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="checkout-modal" class="fixed inset-0 bg-black/70 z-50 hidden backdrop-blur-sm p-4">
+        <div class="bg-white rounded-[2rem] w-full max-w-md mx-auto mt-12 p-6 flex flex-col h-[85vh] shadow-2xl">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold uppercase tracking-tight text-gray-800">Review Items</h2>
+                <button onclick="toggleModal()" class="text-2xl text-gray-400">&times;</button>
+            </div>
+            <div class="space-y-2 mb-4">
+                <input id="user-name" type="text" placeholder="Your Name" class="w-full bg-gray-50 border-none p-4 rounded-2xl focus:ring-2 focus:ring-yellow-400 text-sm font-semibold outline-none">
+                <input id="user-phone" type="tel" placeholder="WhatsApp Number" class="w-full bg-gray-50 border-none p-4 rounded-2xl focus:ring-2 focus:ring-yellow-400 text-sm font-semibold outline-none">
+            </div>
+            <div id="cart-items-summary" class="flex-grow overflow-y-auto mb-4 space-y-3 pr-1"></div>
+            <div class="bg-gray-50 rounded-2xl p-4 space-y-2 text-sm mb-4 border border-gray-100">
+                <div class="flex justify-between text-gray-500 font-medium text-xs"><span>Subtotal</span><span id="summary-subtotal">₹0</span></div>
+                <div class="flex justify-between text-gray-500 font-medium text-xs"><span>Delivery Fee</span><span>₹30</span></div>
+                <div class="flex justify-between font-black text-lg border-t border-gray-200 pt-2 text-gray-900 tracking-tighter"><span>Grand Total</span><span id="summary-total" class="text-green-600">₹0</span></div>
+            </div>
+            <button onclick="sendWhatsApp()" id="whatsapp-btn" class="w-full bg-green-500 hover:bg-green-600 text-white font-black py-5 rounded-2xl shadow-lg active:scale-95 transition-all uppercase tracking-widest text-sm">Confirm on WhatsApp</button>
+        </div>
+    </div>
+
+    <script>
+        const WHATSAPP_NUMBER = "919023911192"; 
+        const MIN_ORDER = 200;
+        const DELIVERY_FEE = 30;
+        let currentTypeFilter = 'all';
+
+        let products = [
+            { id: 36, name: "2PM Noodles Napolitana (100g)", price: 50, img: "images/2PM Noodles Napolitana (100g).webp", orders: 0, type: "veg" },
+            { id: 6, name: "Nissin Geki Korean Ramen Spicy Veg", price: 39, img: "images/Nissin Geki Korean Ramen Spicy Veg.webp", orders: 0, type: "veg" },
+            { id: 43, name: "Knorr Korean Ramen Spicy Kimchi Veg", price: 57, img: "images/Knorr Korean Ramen Spicy Kimchi Veg.webp", orders: 0, type: "veg" },
+            { id: 27, name: "Knorr Soupy Mast Masala (280g)", price: 80, img: "images/Knorr Soupy Mast Masala (280g).webp", orders: 0, type: "veg" },
+            { id: 26, name: "MAGGI Double Masala (95g)", price: 25, img: "images/MAGGI Double Masala (95g).webp", orders: 0, type: "veg" },
+            { id: 25, name: "MAGGI Instant Masala (450g)", price: 85, img: "images/MAGGI Instant Masala (450g).jpg", orders: 0, type: "veg" },
+            { id: 28, name: "MAGGI Korean Bbq Veg Noodles", price: 161, img: "images/MAGGI Korean Bbq Veg Noodles.webp", orders: 0, type: "veg" },
+            { id: 5, name: "MAGGI Masala Cuppa Noodles", price: 47, img: "images/MAGGI Masala Cuppa Noodles.webp", orders: 0, type: "veg" },
+            { id: 35, name: "MAGGI Nutri-licious Veg Atta (72g)", price: 35, img: "images/MAGGI Nutri-licious Veg Atta (72g).webp", orders: 0, type: "veg" },
+            { id: 46, name: "MAGGI Pazzta Instant Masala Penne", price: 35, img: "images/MAGGI Pazzta Instant Masala Penne.webp", orders: 0, type: "veg" },
+            { id: 10, name: "MAGGI Spicy Cheesy Cuppa", price: 65, img: "images/MAGGI Spicy Cheesy Cuppa.webp", orders: 0, type: "veg" },
+            { id: 45, name: "MAGGI Spicy Garlic 2-Minute Noodles", price: 83, img: "images/MAGGI Spicy Garlic 2-Minute Noodles.webp", orders: 0, type: "veg" },
+            { id: 14, name: "MAGGI Spicy Manchurian Cuppa", price: 65, img: "images/MAGGI Spicy Manchurian Cuppa.webp", orders: 0, type: "veg" },
+            { id: 41, name: "Masterchow K-Chow Korean Cheese", price: 60, img: "images/Masterchow K-Chow Korean Cheese.avif", orders: 0, type: "veg" },
+            { id: 2, name: "Masterchow Korean Cup (2x Spicy)", price: 60, img: "images/Masterchow Korean Cup (2x Spicy).webp", orders: 0, type: "veg" },
+            { id: 1, name: "Nissin Cup Noodles Mazedaar Masala", price: 49, img: "images/Nissin Cup Noodles Mazedaar Masala.webp", orders: 0, type: "veg" },
+            { id: 12, name: "Nissin Cup Noodles Series Laksa", price: 77, img: "images/Nissin Cup Noodles Series Laksa.webp", orders: 0, type: "non-veg" },
+            { id: 3, name: "Nissin Cup Noodles Spiced Chicken", price: 58, img: "images/Nissin Cup Noodles Spiced Chicken.webp", orders: 0, type: "non-veg" },
+            { id: 7, name: "Nissin Geki Korean Ramen Spicy Chicken", price: 55, img: "images/Nissin Geki Korean Ramen Spicy Chicken.webp", orders: 0, type: "non-veg" },
+            { id: 9, name: "Nissin Geki Korean Ramen Spicy Kimchi", price: 43, img: "images/Nissin Geki Korean Ramen Spicy Kimchi.webp", orders: 0, type: "veg" },
+            { id: 8, name: "Nissin Pokemon Ramen Masala Cup", price: 50, img: "images/Nissin Pokemon Ramen Masala Cup.webp", orders: 0, type: "veg" },
+            { id: 22, name: "Nongshim Big Bowl Shin Kimchi", price: 185, img: "images/Nongshim Big Bowl Shin Kimchi.webp", orders: 0, type: "veg" },
+            { id: 33, name: "Nongshim Chapagetti Noodles (140g)", price: 119, img: "images/Nongshim Chapagetti Noodles (140g).avif", orders: 0, type: "veg" },
+            { id: 17, name: "Nongshim Kimchi Cup Soup", price: 144, img: "images/Nongshim Kimchi Cup Soup.webp", orders: 0, type: "veg" },
+            { id: 15, name: "Nongshim Shin Cup Noodle Soup", price: 100, img: "images/Nongshim Shin Cup Noodle Soup.webp", orders: 0, type: "veg" },
+            { id: 23, name: "Nongshim Shin Ramyun Pkt", price: 100, img: "images/Nongshim Shin Ramyun Pkt.webp", orders: 0, type: "veg" },
+            { id: 21, name: "Nongshim Shin Red Super Spicy Cup", price: 144, img: "images/Nongshim Shin Red Super Spicy Cup.avif", orders: 0, type: "veg" },
+            { id: 47, name: "Nongshim Stir Fry Cheese Noodle", price: 144, img: "images/Nongshim Stir Fry Cheese Noodle.webp", orders: 0, type: "veg" },
+            { id: 39, name: "Sunfeast YiPPee Spicy Kimchi (Pkt)", price: 152, img: "images/Sunfeast YiPPee Spicy Kimchi (Pkt).webp", orders: 0, type: "veg" },
+            { id: 42, name: "Too Yumm Hot n Spicy Korean Ramen", price: 44, img: "images/Too Yumm Hot n Spicy Korean Ramen.webp", orders: 0, type: "veg" },
+            { id: 40, name: "Too Yumm Tom Yum Ramen Noodles", price: 32, img: "images/Too Yumm Tom Yum Ramen Noodles.webp", orders: 0, type: "veg" },
+            { id: 34, name: "Top Ramen Curry Saucy Flat Noodles", price: 74, img: "images/Top Ramen Curry Saucy Flat Noodles.webp", orders: 0, type: "veg" },
+            { id: 44, name: "Top Ramen Noodle Magic Masala (Pkt)", price: 87, img: "images/Top Ramen Noodle Magic Masala (Pkt).webp", orders: 0, type: "veg" },
+            { id: 4, name: "Wai Wai Cup Noodles Chicken", price: 56, img: "images/Wai Wai Cup Noodles Chicken.webp", orders: 0, type: "non-veg" },
+            { id: 11, name: "Wai Wai Cup Noodles Veg", price: 52, img: "images/Wai Wai Cup Noodles Veg.webp", orders: 0, type: "veg" },
+            { id: 24, name: "Wai Wai Ready Chicken (390g)", price: 92, img: "images/Wai Wai Ready Chicken (390g).webp", orders: 0, type: "non-veg" },
+            { id: 16, name: "WickedGud Instant Manchow Cup", price: 47, img: "images/WickedGud Instant Manchow Cup.webp", orders: 0, type: "veg" },
+            { id: 18, name: "WOK TOK BY VEEBA Manchurian Cup", price: 70, img: "images/WOK TOK BY VEEBA Manchurian Cup.webp", orders: 0, type: "veg" },
+            { id: 31, name: "YiPPee Korean Fiery Hot", price: 103, img: "images/YiPPee Korean Fiery Hot.webp", orders: 0, type: "veg" },
+            { id: 38, name: "YiPPee Magic Masala (12 in 1 Pkt)", price: 158, img: "images/YiPPee Magic Masala (12 in 1 Pkt).webp", orders: 0, type: "veg" },
+            { id: 32, name: "Yu Creamy Hot Sauce Korean Ramen", price: 53, img: "images/Yu Creamy Hot Sauce Korean Ramen.webp", orders: 0, type: "veg" },
+            { id: 19, name: "Yu Korean Red Hot Cheese Cup", price: 57, img: "images/Yu Korean Red Hot Cheese Cup.avif", orders: 0, type: "veg" },
+            { id: 13, name: "Yu Zingy Cheese Instant Cup", price: 49, img: "images/Yu Zingy Cheese Instant Cup.avif", orders: 0, type: "veg" },
+            { id: 20, name: "Yu Zingy Masala Cup Noodles", price: 45, img: "images/Yu Zingy Masala Cup Noodles.webp", orders: 0, type: "veg" },
+            { id: 48, name: "Nissin Veggi Manchow Cup Noodles, 70 g", price: 53, img: "images/Nissin Veggi Manchow Cup Noodles, 70 g.webp", orders: 0, type: "veg" },
+            { id: 49, name: "Yipee Magic Masala Noodles- 4 in 1, 272 g", price: 45, img: "images/Yipee Magic Masala Noodles- 4 in 1, 272 g.avif", orders: 0, type: "veg" },
+            { id: 50, name: "Nissin Geki Korean Ramen Carbonara, 80 g", price: 56, img: "images/Nissin Geki Korean Ramen Carbonara Creamy Veg Flavoured Instant Noodles, 80 g.webp", orders: 0, type: "veg" },
+            { id: 51, name: "Nissin Cup Noodles Chilli Chilli Chill, 70 g", price: 49, img: "images/Nissin Cup Noodles Chilli Chilli Chill, 70 g.webp", orders: 0, type: "veg" },
+            { id: 52, name: "Nissin Geki Korean Ramen Spicy Cheese, 80 g", price: 37, img: "images/Nissin Geki Korean Ramen Spicy Cheese Flavoured Instant Ramen, 80 g.webp", orders: 0, type: "veg" }
+        ];
+
+        let cart = {};
+
+        function loadPopularity() {
+            const savedData = localStorage.getItem('noodle_popularity');
+            if (savedData) {
+                const parsed = JSON.parse(savedData);
+                products.forEach(p => { if (parsed[p.id]) p.orders = parsed[p.id]; });
+            }
+        }
+
+        function savePopularity() {
+            const map = {}; products.forEach(p => map[p.id] = p.orders);
+            localStorage.setItem('noodle_popularity', JSON.stringify(map));
+        }
+
+        function setFilter(type) {
+            currentTypeFilter = type;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('filter-' + type).classList.add('active');
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            let filtered = products.filter(p => p.name.toLowerCase().includes(query));
+            if (currentTypeFilter !== 'all') filtered = filtered.filter(p => p.type === currentTypeFilter);
+            renderProducts(filtered);
+            updateUI();
+        }
+
+        function renderProducts(list) {
+            const container = document.getElementById('sections-container');
+            container.innerHTML = '';
+            if (!list.length) { document.getElementById('no-results').classList.remove('hidden'); return; }
+            document.getElementById('no-results').classList.add('hidden');
+
+            const korean = list.filter(p => p.name.toLowerCase().match(/korean|ramen|shin|kimchi/)).sort((a,b) => {
+                const aPri = (a.name.toLowerCase().match(/shin|kimchi/)) ? 1 : 0;
+                const bPri = (b.name.toLowerCase().match(/shin|kimchi/)) ? 1 : 0;
+                return bPri - aPri || b.orders - a.orders;
+            });
+
+            const cups = list.filter(p => p.name.toLowerCase().match(/cup|cuppa/)).sort((a,b) => {
+                const flavs = ['mazedaar masala', 'manchow', 'chilli', 'spiced chicken'];
+                const aIdx = flavs.findIndex(f => a.name.toLowerCase().includes(f));
+                const bIdx = flavs.findIndex(f => b.name.toLowerCase().includes(f));
+                const aPri = aIdx !== -1 ? (10 - aIdx) : 0;
+                const bPri = bIdx !== -1 ? (10 - bIdx) : 0;
+                return bPri - aPri || b.orders - a.orders;
+            });
+
+            const maggi = list.filter(p => p.name.toLowerCase().includes('maggi')).sort((a,b) => {
+                const aP = a.name.toLowerCase().includes('masala') ? 1 : 0;
+                const bP = b.name.toLowerCase().includes('masala') ? 1 : 0;
+                return bP - aP || b.orders - a.orders;
+            });
+
+            const yippee = list.filter(p => p.name.toLowerCase().match(/yippee|yipee/)).sort((a,b) => b.orders - a.orders);
+            const catIds = new Set([...korean, ...cups, ...maggi, ...yippee].map(p => p.id));
+            const others = list.filter(p => !catIds.has(p.id)).sort((a,b) => b.orders - a.orders);
+
+            const build = (title, items, bannerSrc, bannerLabel) => {
+                if (!items.length) return '';
+                let h = `<div class="mb-12">`;
+                if (bannerSrc) {
+                    h += `<div class="visual-banner"><img src="${bannerSrc}"><div class="banner-overlay">${bannerLabel}</div></div>`;
+                }
+                h += `<h3 class="font-bold text-lg mb-4 text-gray-800 uppercase border-l-4 border-yellow-400 pl-2">${title}</h3><div class="grid grid-cols-2 gap-3">`;
+                items.forEach((p, i) => {
+                    const pop = (p.orders > 0 && i < 2) ? `<span class="absolute top-2 left-2 bg-red-600 text-white text-[8px] font-black px-2 py-0.5 rounded-full z-10 uppercase shadow-sm">Popular</span>` : '';
+                    h += `<div class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 product-card flex flex-col justify-between relative">${pop}<div class="bg-white rounded-xl mb-2 flex items-center justify-center p-2 h-32"><img src="${p.img}" class="w-full h-full object-contain" alt="${p.name}"></div><div><h4 class="font-bold text-[11px] h-8 overflow-hidden text-gray-800 uppercase tracking-tighter leading-tight">${p.name}</h4><div class="flex justify-between items-center mt-1"><p class="text-gray-400 text-[10px] font-bold tracking-widest">₹${p.price}</p><span class="text-[7px] font-black px-1 rounded border ${p.type==='veg'?'text-green-600 border-green-600':'text-red-600 border-red-600'} uppercase">${p.type}</span></div></div><div id="btn-container-${p.id}" data-pid="${p.id}" class="mt-3 section-btn-container">${getButtonHTML(p.id)}</div></div>`;
+                });
+                return h + `</div></div>`;
+            };
+
+            container.innerHTML += build("Korean Ramen", korean, "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?q=80&w=1000&auto=format&fit=crop", "Spicy Korean Cravings ");
+            container.innerHTML += build("Cup Noodles", cups, "https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?q=80&w=1000&auto=format&fit=crop", "Joy in a Cup ");
+            container.innerHTML += build("Maggi Products", maggi, "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3h0NHR0YXp6M3F2M3B5M3B5M3B5M3B5M3B5M3B5M3B5M3B5JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/3o7TKDkDbIDJieKbVm/giphy.gif", "The Ultimate Companion ");
+            container.innerHTML += build("YiPPee Products", yippee);
+            container.innerHTML += build("Explore more", others);
+        }
+
+        function getButtonHTML(id) {
+            if (cart[id]) return `<div class="flex items-center justify-between bg-red-600 text-white rounded-xl px-2 py-1 shadow-md"><button onclick="changeQty(${id}, -1)" class="font-black px-2 text-lg">-</button><span class="font-black text-xs">${cart[id]}</span><button onclick="changeQty(${id}, 1)" class="font-black px-2 text-lg">+</button></div>`;
+            return `<button onclick="addToCart(${id})" class="w-full border border-red-500 text-red-500 font-black py-1.5 rounded-xl uppercase text-[10px] tracking-widest shadow-sm">Add</button>`;
+        }
+
+        function addToCart(id) { cart[id] = (cart[id] || 0) + 1; updateUI(); }
+        function changeQty(id, delta) { cart[id] += delta; if (cart[id] <= 0) delete cart[id]; updateUI(); if (!Object.keys(cart).length && !document.getElementById('checkout-modal').classList.contains('hidden')) toggleModal(); }
+
+        function updateUI() {
+            let total = 0, count = 0;
+            document.querySelectorAll('.section-btn-container').forEach(c => { c.innerHTML = getButtonHTML(c.getAttribute('data-pid')); });
+            Object.keys(cart).forEach(id => { const p = products.find(prod => prod.id == id); total += p.price * cart[id]; count += cart[id]; });
+            const cartBar = document.getElementById('cart-bar');
+            if (count > 0) {
+                cartBar.classList.remove('translate-y-full');
+                document.getElementById('cart-count').innerText = `${count} ITEM${count > 1 ? 'S' : ''}`;
+                document.getElementById('cart-total-preview').innerText = `₹${total}`;
+                let pct = (total / MIN_ORDER) * 100;
+                document.getElementById('progress-fill').style.width = Math.min(pct, 100) + "%";
+                document.getElementById('cart-message').innerText = total < MIN_ORDER ? `Add ₹${MIN_ORDER - total} more for Min. Order` : `Min Order Met! Ready for Delivery`;
+                document.getElementById('cart-message').className = total < MIN_ORDER ? "bg-white border border-gray-100 rounded-t-xl px-4 py-2 text-[11px] font-bold text-center uppercase shadow-lg text-gray-500" : "bg-white border border-gray-100 rounded-t-xl px-4 py-2 text-[11px] font-bold text-center uppercase shadow-lg text-green-600";
+            } else cartBar.classList.add('translate-y-full');
+            updateSummary(total);
+        }
+
+        function updateSummary(st) {
+            const sumCont = document.getElementById('cart-items-summary');
+            sumCont.innerHTML = '';
+            Object.keys(cart).forEach(id => {
+                const p = products.find(prod => prod.id == id);
+                sumCont.innerHTML += `<div class="flex items-center justify-between bg-white border p-3 rounded-xl shadow-sm"><div class="flex items-center gap-3"><img src="${p.img}" class="w-10 h-10 object-contain rounded-lg"><div><h4 class="text-[11px] font-black uppercase text-gray-800 leading-tight">${p.name}</h4><p class="text-[9px] font-bold text-gray-400">₹${p.price} EACH</p></div></div><div class="flex items-center gap-3 bg-red-50 rounded-xl px-2 py-0.5 border border-red-100"><button onclick="changeQty(${p.id}, -1)" class="text-red-600 font-black text-lg px-1">-</button><span class="text-xs font-black text-red-600 w-4 text-center">${cart[p.id]}</span><button onclick="changeQty(${p.id}, 1)" class="text-red-600 font-black text-lg px-1">+</button></div></div>`;
+            });
+            document.getElementById('summary-subtotal').innerText = `₹${st}`;
+            document.getElementById('summary-total').innerText = `₹${st + DELIVERY_FEE}`;
+            const btn = document.getElementById('whatsapp-btn');
+            if (st < MIN_ORDER) { btn.disabled = true; btn.classList.add('opacity-40', 'grayscale'); }
+            else { btn.disabled = false; btn.classList.remove('opacity-40', 'grayscale'); }
+        }
+
+        function toggleModal() { document.getElementById('checkout-modal').classList.toggle('hidden'); }
+
+        function sendWhatsApp() {
+            const name = document.getElementById('user-name').value;
+            const phone = document.getElementById('user-phone').value;
+            if (!name || !phone) { alert("Please enter Name and Phone"); return; }
+            Object.keys(cart).forEach(id => { products.find(p => p.id == id).orders += cart[id]; });
+            savePopularity();
+            let msg = `*NOODLEDASH ORDER SUMMARY*\n------------------------\n*Customer:* ${name}\n*Phone:* ${phone}\n------------------------\n*ITEMS:* \n`;
+            let st = 0;
+            Object.keys(cart).forEach(id => { const p = products.find(prod => prod.id == id); msg += `- ${p.name} x${cart[id]} = ₹${p.price * cart[id]}\n`; st += p.price * cart[id]; });
+            msg += `------------------------\n*Bill:* ₹${st} + ₹${DELIVERY_FEE} (Fee)\n*TOTAL AMOUNT: ₹${st + DELIVERY_FEE}*\n------------------------\n*Delivery:* Tomorrow Morning.`;
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+            setTimeout(() => location.reload(), 1000);
+        }
+
+        loadPopularity();
+        applyFilters();
+        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        document.getElementById('delivery-day-hero').innerText = days[(new Date().getDay() + 1) % 7];
+    </script>
+</body>
+</html>
